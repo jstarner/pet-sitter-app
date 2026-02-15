@@ -1,24 +1,55 @@
-# README
+# Pet Sitter App (LoadUp Coding Challenge)
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Rails app for collecting animal-sitting bookings, calculating price, and viewing all bookings in an authenticated admin page.
 
-Things you may want to cover:
+## Features
 
-* Ruby version
+- Booking form (server-rendered) with:
+  - first name
+  - last name
+  - animal name
+  - animal type (`Dog`, `Cat`, `Pig`)
+  - hours requested (`2..8`)
+  - date of service (today or future)
+- Pricing engine:
+  - base charge: `$20`
+  - dog: `+$10/hour`
+  - cat: `+$5/hour`
+  - pig: `+$20/hour`
+- Admin bookings page with Rails built-in authentication
+- Page-mounted React widget showing pricing preview
+- RSpec unit tests (pricing engine) + feature/system tests (booking + admin flows)
 
-* System dependencies
+## Setup
 
-* Configuration
+```bash
+bundle install
+yarn install
+bin/rails db:prepare
+bin/rails db:seed
+```
 
-* Database creation
+## Run App
 
-* Database initialization
+```bash
+bin/dev
+```
 
-* How to run the test suite
+Visit:
+- Booking form: `http://localhost:3000/`
+- Admin sign-in: `http://localhost:3000/session/new`
+- Admin bookings: `http://localhost:3000/admin/bookings`
 
-* Services (job queues, cache servers, search engines, etc.)
+Default seeded admin credentials:
+- Email: `admin@example.com`
+- Password: `password123`
 
-* Deployment instructions
+Override with env vars before seeding:
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
 
-* ...
+## Run Tests
+
+```bash
+bundle exec rspec
+```

@@ -1,0 +1,60 @@
+<section class="mx-auto max-w-4xl space-y-6 px-4 py-8">
+  <header class="space-y-2">
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Book Animal Sitting</h1>
+    <p class="text-sm text-slate-600">Submit a service request for dog, cat, or pig sitting.</p>
+  </header>
+
+  <% if @booking.errors.any? %>
+    <div class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <p class="font-semibold">Please correct the highlighted fields.</p>
+      <ul class="mt-2 list-disc pl-5">
+        <% @booking.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid gap-6 md:grid-cols-3">
+    <div class="rounded-lg border border-slate-200 bg-white p-6 md:col-span-2">
+      <%= form_with model: @booking, class: "space-y-4" do |form| %>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <%= form.label :first_name, class: "mb-1 block text-sm font-medium text-slate-800" %>
+            <%= form.text_field :first_name, required: true, class: "block w-full rounded border border-slate-300 px-3 py-2 text-sm" %>
+          </div>
+          <div>
+            <%= form.label :last_name, class: "mb-1 block text-sm font-medium text-slate-800" %>
+            <%= form.text_field :last_name, required: true, class: "block w-full rounded border border-slate-300 px-3 py-2 text-sm" %>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <%= form.label :animal_name, class: "mb-1 block text-sm font-medium text-slate-800" %>
+            <%= form.text_field :animal_name, required: true, class: "block w-full rounded border border-slate-300 px-3 py-2 text-sm" %>
+          </div>
+          <div>
+            <%= form.label :animal_type, class: "mb-1 block text-sm font-medium text-slate-800" %>
+            <%= form.select :animal_type, Booking.animal_types.keys.map { |animal| [animal.titleize, animal] }, { prompt: "Select an animal type" }, { required: true, class: "block w-full rounded border border-slate-300 px-3 py-2 text-sm" } %>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <%= form.label :hours_requested, class: "mb-1 block text-sm font-medium text-slate-800" %>
+            <%= form.number_field :hours_requested, min: 2, max: 8, required: true, class: "block w-full rounded border border-slate-300 px-3 py-2 text-sm" %>
+          </div>
+          <div>
+            <%= form.label :service_date, class: "mb-1 block text-sm font-medium text-slate-800" %>
+            <%= form.date_field :service_date, min: Date.current, required: true, class: "block w-full rounded border border-slate-300 px-3 py-2 text-sm" %>
+          </div>
+        </div>
+
+        <%= form.submit "Create booking", class: "submit-button inline-flex cursor-pointer rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700" %>
+      <% end %>
+    </div>
+
+    <div id="booking-pricing-widget"></div>
+  </div>
+</section>

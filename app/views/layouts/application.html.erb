@@ -18,12 +18,147 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <script>
+      (() => {
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+        let storedTheme = null
+
+        try {
+          storedTheme = localStorage.getItem("theme")
+        } catch (_) {
+          storedTheme = null
+        }
+
+        const theme = ["light", "dark"].includes(storedTheme) ? storedTheme : (prefersDark ? "dark" : "light")
+
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+      })()
+    </script>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="min-h-screen bg-slate-100 text-slate-900">
+    <header class="border-b border-slate-200 bg-white" data-controller="mobile-nav" data-action="turbo:before-cache->mobile-nav#close">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-4">
+          <%= link_to "Pet Sitter", new_booking_path, class: "text-sm font-semibold tracking-wide text-slate-800 hover:text-slate-900" %>
+
+          <% if authenticated? %>
+            <nav class="hidden items-center gap-4 text-sm font-medium text-slate-700 md:flex">
+              <%= link_to "Admin Bookings", admin_bookings_path, class: "hover:text-slate-900" %>
+            </nav>
+          <% end %>
+        </div>
+
+        <div class="flex items-center gap-2 text-sm">
+          <button
+            type="button"
+            class="inline-flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded border border-slate-300 hover:bg-slate-50"
+            data-controller="theme"
+            data-action="theme#toggle"
+            aria-label="Switch theme"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              class="h-4 w-4"
+              data-theme-target="moonIcon"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+            </svg>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              class="hidden h-4 w-4"
+              data-theme-target="sunIcon"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M21.5 12h-2.2M4.7 12H2.5M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6M18.7 18.7l-1.6-1.6M6.9 6.9 5.3 5.3" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="inline-flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded border border-slate-300 hover:bg-slate-50 md:hidden"
+            data-mobile-nav-target="button"
+            data-action="mobile-nav#toggle"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-menu"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              class="h-4 w-4"
+              data-mobile-nav-target="menuIcon"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              class="hidden h-4 w-4"
+              data-mobile-nav-target="closeIcon"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+
+          <div class="hidden items-center gap-3 md:flex">
+            <% if authenticated? %>
+              <span class="text-slate-600"><%= Current.user.email_address %></span>
+              <%= button_to "Sign out", session_path, method: :delete, class: "cursor-pointer rounded border border-slate-300 px-3 py-1 hover:bg-slate-50" %>
+            <% else %>
+              <%= link_to "Admin Sign in", new_session_path, class: "rounded border border-slate-300 px-3 py-1 hover:bg-slate-50" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div id="mobile-nav-menu" class="hidden border-t border-slate-200 md:hidden" data-mobile-nav-target="menu">
+        <div class="mx-auto max-w-6xl space-y-3 px-4 py-3 text-sm">
+          <% if authenticated? %>
+            <nav class="flex flex-col gap-2 font-medium text-slate-700 border-b border-slate-200 pb-3">
+              <%= link_to "Admin Bookings", admin_bookings_path, class: "rounded px-2 py-1 hover:bg-slate-50 hover:text-slate-900", data: { action: "click->mobile-nav#close" } %>
+            </nav>
+          <% end %>
+
+          <div>
+            <% if authenticated? %>
+              <p class="mb-3 text-slate-600"><%= Current.user.email_address %></p>
+              <%= button_to "Sign out", session_path, method: :delete, class: "inline-flex cursor-pointer rounded border border-slate-300 px-3 py-2 text-left hover:bg-slate-50" %>
+            <% else %>
+              <%= link_to "Admin Sign in", new_session_path, class: "inline-flex rounded border border-slate-300 px-3 py-2 hover:bg-slate-50", data: { action: "click->mobile-nav#close" } %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="mx-auto max-w-6xl px-4 pt-4">
+        <% flash.each do |name, message| %>
+          <% color_classes = name.to_s == "alert" ? "border-red-200 bg-red-50 text-red-700" : "border-green-200 bg-green-50 text-green-700" %>
+          <p class="mb-4 rounded-md border px-4 py-2 text-sm <%= color_classes %>"><%= message %></p>
+        <% end %>
+      </div>
+
+      <%= yield %>
+    </main>
   </body>
 </html>
